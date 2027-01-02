@@ -1,5 +1,8 @@
+# Render Blueprint for a temporary client demo. Free Postgres expires after 30 days.
 databases:
   - name: pos-db
+    databaseName: restaurant_pos
+    user: restaurant_pos
     plan: free
     region: frankfurt
     postgresMajorVersion: "17"
@@ -29,6 +32,21 @@ services:
       - key: AUTH_RATE_LIMIT_LOGIN_MAX
         value: "100"
       - key: CORS_ORIGIN
-        sync: false
+        value: "*"
       - key: FRONTEND_BASE_URL
-        sync: false
+        value: https://pos-web.onrender.com
+      - key: SWAGGER_ENABLED
+        value: "false"
+
+  - type: web
+    name: pos-web
+    runtime: static
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter frontend build
+    staticPublishPath: ./apps/frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://pos-api.onrender.com/api/v1
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
